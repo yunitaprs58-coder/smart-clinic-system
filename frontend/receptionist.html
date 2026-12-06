@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Resepsionis — Smart Clinic</title>
+    <meta name="description" content="Dashboard resepsionis Smart Clinic: kelola jadwal dokter, verifikasi pasien dan penjamin, antrean hari ini, serta rekam medis.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Cpath d='M14 8h4v6h6v4h-6v6h-4v-6H8v-4h6z' fill='white'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="min-h-full bg-slate-50 text-slate-800">
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
+            <a href="index.html" class="flex items-center gap-2.5">
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </span>
+                <span class="text-base font-bold tracking-tight text-slate-900">Smart Clinic</span>
+                <span class="badge bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Resepsionis</span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden text-right sm:block">
+                    <p id="user-name" class="text-sm font-semibold text-slate-900">—</p>
+                    <p id="user-email" class="text-xs text-slate-500">—</p>
+                </div>
+                <span id="user-avatar" class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-sm">SC</span>
+                <button id="logout-button" type="button" class="btn btn-secondary btn-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+                    Keluar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 pb-16 lg:px-8">
+        <div class="flex flex-col gap-2 py-8 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-emerald-600">Portal resepsionis</p>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Meja depan klinik</h1>
+                <p class="mt-1 text-sm text-slate-500">Kelola jadwal, verifikasi pasien, layani antrean, dan catat rekam medis.</p>
+            </div>
+            <a href="index.html#jadwal" class="btn btn-secondary btn-sm self-start sm:self-auto">Lihat katalog publik</a>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="card p-5">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Reservasi</p>
+                    <span class="grid h-8 w-8 place-items-center rounded-lg bg-sky-50 text-sky-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    </span>
+                </div>
+                <p id="stat-total" class="mt-3 text-2xl font-bold text-slate-900">0</p>
+                <p id="stat-scope" class="text-xs text-slate-500">Hari ini</p>
+            </div>
+            <div class="card p-5">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Menunggu check-in</p>
+                    <span class="grid h-8 w-8 place-items-center rounded-lg bg-amber-50 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </span>
+                </div>
+                <p id="stat-confirmed" class="mt-3 text-2xl font-bold text-slate-900">0</p>
+                <p class="text-xs text-slate-500">Terkonfirmasi, belum datang</p>
+            </div>
+            <div class="card p-5">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Sedang dilayani</p>
+                    <span class="grid h-8 w-8 place-items-center rounded-lg bg-indigo-50 text-indigo-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v6a4 4 0 0 0 8 0V3"/><path d="M4 3H2M12 3h-2"/><path d="M8 13v2a5 5 0 0 0 10 0v-2"/><circle cx="18" cy="9" r="2"/></svg>
+                    </span>
+                </div>
+                <p id="stat-checked-in" class="mt-3 text-2xl font-bold text-slate-900">0</p>
+                <p class="text-xs text-slate-500">Sudah check-in</p>
+            </div>
+            <div class="card p-5">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Selesai</p>
+                    <span class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                </div>
+                <p id="stat-completed" class="mt-3 text-2xl font-bold text-slate-900">0</p>
+                <p class="text-xs text-slate-500">Kunjungan tuntas</p>
+            </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm" role="tablist" aria-label="Menu resepsionis">
+            <button type="button" data-tab="queue" role="tab" aria-selected="true" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+                Antrean
+            </button>
+            <button type="button" data-tab="schedules" role="tab" aria-selected="false" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Jadwal Dokter
+            </button>
+            <button type="button" data-tab="patients" role="tab" aria-selected="false" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M18 21a7 7 0 0 0-2-5"/></svg>
+                Data Pasien
+            </button>
+        </div>
+
+        <section data-panel="queue" class="mt-6">
+            <div class="card p-5">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Antrean reservasi</h2>
+                        <p id="queue-summary" class="mt-1 text-sm text-slate-500">Memuat antrean…</p>
+                    </div>
+                    <div class="flex flex-wrap items-end gap-2">
+                        <div>
+                            <label class="label" for="queue-date">Tanggal</label>
+                            <input id="queue-date" type="date" class="input sm:w-40">
+                        </div>
+                        <div>
+                            <label class="label" for="queue-status">Status</label>
+                            <select id="queue-status" class="input sm:w-40">
+                                <option value="">Semua status</option>
+                                <option value="confirmed">Terkonfirmasi</option>
+                                <option value="checked_in">Check-in</option>
+                                <option value="completed">Selesai</option>
+                                <option value="cancelled">Dibatalkan</option>
+                            </select>
+                        </div>
+                        <button id="queue-today" type="button" class="btn btn-secondary">Hari ini</button>
+                        <button id="queue-refresh" type="button" class="btn btn-secondary" aria-label="Muat ulang antrean">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                        </button>
+                        <button id="queue-new" type="button" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            Buat reservasi
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="queue-list" class="mt-5"></div>
+        </section>
+
+        <section data-panel="schedules" class="mt-6 hidden">
+            <div class="card p-5">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Jadwal praktik dokter</h2>
+                        <p id="schedule-summary" class="mt-1 text-sm text-slate-500">Memuat jadwal…</p>
+                    </div>
+                    <div class="flex flex-wrap items-end gap-2">
+                        <div>
+                            <label class="label" for="schedule-filter-doctor">Dokter</label>
+                            <select id="schedule-filter-doctor" class="input sm:w-48">
+                                <option value="">Semua dokter</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="label" for="schedule-date">Tanggal</label>
+                            <input id="schedule-date" type="date" class="input sm:w-40">
+                        </div>
+                        <div>
+                            <label class="label" for="schedule-status">Status</label>
+                            <select id="schedule-status" class="input sm:w-36">
+                                <option value="">Semua status</option>
+                                <option value="available">Tersedia</option>
+                                <option value="booked">Terisi</option>
+                                <option value="cancelled">Dibatalkan</option>
+                            </select>
+                        </div>
+                        <button id="schedule-refresh" type="button" class="btn btn-secondary" aria-label="Muat ulang jadwal">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                        </button>
+                        <button id="schedule-new" type="button" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            Tambah jadwal
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="schedule-list" class="mt-5"></div>
+        </section>
+
+        <section data-panel="patients" class="mt-6 hidden">
+            <div class="card p-5">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Data pasien &amp; penjamin</h2>
+                        <p id="patient-summary" class="mt-1 text-sm text-slate-500">Memuat data pasien…</p>
+                    </div>
+                    <div class="flex flex-wrap items-end gap-2">
+                        <div class="min-w-[15rem] flex-1">
+                            <label class="label" for="patient-search">Cari pasien</label>
+                            <input id="patient-search" type="search" class="input" placeholder="Nama, NIK, atau nomor telepon">
+                        </div>
+                        <div>
+                            <label class="label" for="patient-insurance">Penjamin</label>
+                            <select id="patient-insurance" class="input sm:w-44">
+                                <option value="">Semua</option>
+                                <option value="1">Terverifikasi</option>
+                                <option value="0">Belum diverifikasi</option>
+                            </select>
+                        </div>
+                        <button id="patient-refresh" type="button" class="btn btn-secondary" aria-label="Muat ulang data pasien">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                        </button>
+                        <button id="patient-new" type="button" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            Daftarkan pasien
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="patient-list" class="mt-5"></div>
+        </section>
+    </main>
+
+    <!-- Schedule create/edit modal -->
+    <div id="schedule-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="schedule-modal-title">
+        <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-200 p-5">
+                <div>
+                    <h2 id="schedule-modal-title" class="text-lg font-bold text-slate-900">Tambah jadwal</h2>
+                    <p id="schedule-modal-subtitle" class="mt-1 text-sm text-slate-500">Slot baru langsung tampil di katalog pasien.</p>
+                </div>
+                <button type="button" data-close-modal class="btn btn-ghost btn-sm" aria-label="Tutup dialog">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="schedule-form" class="space-y-4 p-5" novalidate>
+                <input id="schedule-form-id" type="hidden" value="">
+
+                <div>
+                    <label class="label" for="schedule-form-doctor">Dokter</label>
+                    <select id="schedule-form-doctor" class="input" required>
+                        <option value="">Pilih dokter…</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="label" for="schedule-form-date">Tanggal praktik</label>
+                    <input id="schedule-form-date" type="date" class="input" required>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label" for="schedule-form-start">Jam mulai</label>
+                        <input id="schedule-form-start" type="time" class="input" required>
+                    </div>
+                    <div>
+                        <label class="label" for="schedule-form-end">Jam selesai</label>
+                        <input id="schedule-form-end" type="time" class="input" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="schedule-form-status">Status</label>
+                    <select id="schedule-form-status" class="input">
+                        <option value="available">Tersedia</option>
+                        <option value="cancelled">Dibatalkan</option>
+                    </select>
+                    <p class="field-hint">Slot berstatus terisi tidak dapat diubah sebelum reservasi dibatalkan.</p>
+                </div>
+
+                <div id="schedule-form-error" class="hidden" role="alert"></div>
+
+                <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                    <button type="button" data-close-modal class="btn btn-secondary">Batal</button>
+                    <button type="submit" id="schedule-form-submit" class="btn btn-primary">Simpan jadwal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Patient create/edit modal -->
+    <div id="patient-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="patient-modal-title">
+        <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div class="sticky top-0 flex items-start justify-between gap-4 border-b border-slate-200 bg-white p-5">
+                <div>
+                    <h2 id="patient-modal-title" class="text-lg font-bold text-slate-900">Daftarkan pasien</h2>
+                    <p id="patient-modal-subtitle" class="mt-1 text-sm text-slate-500">Data identitas dan penjamin pasien.</p>
+                </div>
+                <button type="button" data-close-modal class="btn btn-ghost btn-sm" aria-label="Tutup dialog">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="patient-form" class="space-y-4 p-5" novalidate>
+                <input id="patient-form-id" type="hidden" value="">
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label" for="patient-form-nik">NIK</label>
+                        <input id="patient-form-nik" type="text" class="input font-mono" inputmode="numeric" maxlength="16" placeholder="16 digit" required>
+                    </div>
+                    <div>
+                        <label class="label" for="patient-form-full-name">Nama lengkap</label>
+                        <input id="patient-form-full-name" type="text" class="input" maxlength="255" placeholder="Sesuai KTP" required>
+                    </div>
+                    <div>
+                        <label class="label" for="patient-form-birth-date">Tanggal lahir</label>
+                        <input id="patient-form-birth-date" type="date" class="input" required>
+                    </div>
+                    <div>
+                        <label class="label" for="patient-form-gender">Jenis kelamin</label>
+                        <select id="patient-form-gender" class="input" required>
+                            <option value="">Pilih…</option>
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label" for="patient-form-phone">Nomor telepon</label>
+                        <input id="patient-form-phone" type="tel" class="input" maxlength="20" placeholder="081234567890" required>
+                    </div>
+                    <div>
+                        <label class="label" for="patient-form-insurance">No. BPJS / asuransi <span class="font-normal text-slate-400">(opsional)</span></label>
+                        <input id="patient-form-insurance" type="text" class="input" maxlength="50" placeholder="BPJS-0000000001">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label" for="patient-form-address">Alamat <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <textarea id="patient-form-address" class="input" rows="2" maxlength="1000" placeholder="Jl. Merdeka No. 10, Bogor"></textarea>
+                </div>
+
+                <label class="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                    <input id="patient-form-verified" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                    <span class="text-sm text-slate-600">
+                        <span class="font-semibold text-slate-800">Penjamin sudah diverifikasi</span><br>
+                        Centang setelah nomor BPJS/asuransi dipastikan valid.
+                    </span>
+                </label>
+
+                <div id="patient-form-error" class="hidden" role="alert"></div>
+
+                <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                    <button type="button" data-close-modal class="btn btn-secondary">Batal</button>
+                    <button type="submit" id="patient-form-submit" class="btn btn-primary">Simpan pasien</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Patient detail modal -->
+    <div id="patient-detail-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="patient-detail-title">
+        <div class="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-200 p-5">
+                <div class="min-w-0">
+                    <h2 id="patient-detail-title" class="truncate text-lg font-bold text-slate-900">Detail pasien</h2>
+                    <div id="patient-detail-badges" class="mt-2 flex flex-wrap items-center gap-2"></div>
+                </div>
+                <button type="button" data-close-modal class="btn btn-ghost btn-sm" aria-label="Tutup dialog">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div id="patient-detail-body" class="flex-1 overflow-y-auto p-5"></div>
+
+            <div class="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <button type="button" data-close-modal class="btn btn-secondary">Tutup</button>
+                <div class="flex flex-col-reverse gap-2 sm:flex-row">
+                    <button type="button" id="patient-detail-verify" class="btn btn-secondary hidden">Verifikasi penjamin</button>
+                    <button type="button" id="patient-detail-edit" class="btn btn-secondary">Edit data</button>
+                    <button type="button" id="patient-detail-book" class="btn btn-primary">Buat reservasi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medical record modal -->
+    <div id="record-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+        <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div class="sticky top-0 flex items-start justify-between gap-4 border-b border-slate-200 bg-white p-5">
+                <div>
+                    <h2 id="record-modal-title" class="text-lg font-bold text-slate-900">Catat rekam medis</h2>
+                    <p class="mt-1 text-sm text-slate-500">Rekam medis tersimpan per reservasi dan dapat diperbarui.</p>
+                </div>
+                <button type="button" data-close-modal class="btn btn-ghost btn-sm" aria-label="Tutup dialog">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="record-form" class="space-y-4 p-5" novalidate>
+                <input id="record-appointment-id" type="hidden" value="">
+
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p id="record-patient" class="font-semibold text-emerald-900">—</p>
+                        <span id="record-status" class="badge bg-white text-emerald-700 ring-1 ring-inset ring-emerald-200">—</span>
+                    </div>
+                    <p id="record-doctor" class="mt-1 text-xs text-emerald-700">—</p>
+                    <p id="record-schedule" class="mt-0.5 text-xs text-emerald-700">—</p>
+                </div>
+
+                <div>
+                    <label class="label" for="record-symptoms">Keluhan &amp; gejala</label>
+                    <textarea id="record-symptoms" class="input" rows="3" maxlength="5000" placeholder="Keluhan utama, durasi, dan gejala penyerta." required></textarea>
+                    <p class="field-hint text-right"><span id="record-symptoms-count">0</span>/5000</p>
+                </div>
+
+                <div>
+                    <label class="label" for="record-diagnosis">Diagnosis</label>
+                    <textarea id="record-diagnosis" class="input" rows="2" maxlength="5000" placeholder="Diagnosis kerja atau kode ICD bila ada." required></textarea>
+                    <p class="field-hint text-right"><span id="record-diagnosis-count">0</span>/5000</p>
+                </div>
+
+                <div>
+                    <label class="label" for="record-treatment">Tindakan &amp; resep</label>
+                    <textarea id="record-treatment" class="input" rows="3" maxlength="5000" placeholder="Tindakan, obat, dan instruksi." required></textarea>
+                    <p class="field-hint text-right"><span id="record-treatment-count">0</span>/5000</p>
+                </div>
+
+                <div>
+                    <label class="label" for="record-notes">Catatan tambahan <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <textarea id="record-notes" class="input" rows="2" maxlength="5000" placeholder="Catatan kontrol, rujukan, atau edukasi pasien."></textarea>
+                    <p class="field-hint text-right"><span id="record-notes-count">0</span>/5000</p>
+                </div>
+
+                <div id="record-form-error" class="hidden" role="alert"></div>
+
+                <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                    <button type="button" data-close-modal class="btn btn-secondary">Batal</button>
+                    <button type="submit" id="record-form-submit" class="btn btn-primary">Simpan rekam medis</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking modal -->
+    <div id="book-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+        <div class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div class="sticky top-0 flex items-start justify-between gap-4 border-b border-slate-200 bg-white p-5">
+                <div>
+                    <h2 id="book-modal-title" class="text-lg font-bold text-slate-900">Buat reservasi</h2>
+                    <p class="mt-1 text-sm text-slate-500">Pesan slot atas nama pasien terdaftar.</p>
+                </div>
+                <button type="button" data-close-modal class="btn btn-ghost btn-sm" aria-label="Tutup dialog">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="book-form" class="space-y-4 p-5" novalidate>
+                <div>
+                    <label class="label" for="book-patient">Pasien</label>
+                    <select id="book-patient" class="input" required>
+                        <option value="">Memuat pasien…</option>
+                    </select>
+                    <p class="field-hint">Pasien baru? Daftarkan dulu melalui tab Data Pasien.</p>
+                </div>
+
+                <div>
+                    <label class="label" for="book-schedule">Slot jadwal</label>
+                    <select id="book-schedule" class="input" required>
+                        <option value="">Memuat slot…</option>
+                    </select>
+                    <p id="book-slot-hint" class="field-hint hidden"></p>
+                </div>
+
+                <div>
+                    <label class="label" for="book-complaint">Keluhan awal <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <textarea id="book-complaint" class="input" rows="2" maxlength="2000" placeholder="Keluhan singkat dari pasien."></textarea>
+                    <p class="field-hint text-right"><span id="book-complaint-count">0</span>/2000</p>
+                </div>
+
+                <div id="book-form-error" class="hidden" role="alert"></div>
+
+                <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                    <button type="button" data-close-modal class="btn btn-secondary">Batal</button>
+                    <button type="submit" id="book-form-submit" class="btn btn-primary">Konfirmasi reservasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/receptionist.js"></script>
+</body>
+</html>
